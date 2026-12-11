@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مغامرة الجزر الخمس - مراجعة التربية الإسلامية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --primary: #2F3E46;
+      --gold: #B38E44;
+      --gold-light: #E9C46A;
+      --sage: #A3B18A;
+      --sky: #A2D2FF;
+      --card: #ffffff;
+      --ok: #2a9d8f;
+      --warn: #e76f51;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #eef4f1 0%, #e3edf2 100%);
+      color: var(--primary);
+      min-height: 100vh;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 4px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; color: var(--gold-light); }
+    .brand small { opacity: 0.85; font-size: 0.85rem; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .stars-badge {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid var(--gold-light);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      color: var(--gold-light);
+    }
+    .toggle-btn {
+      background: var(--gold);
+      color: #fff;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .islands-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      max-width: 1000px;
+      margin: 18px auto;
+      padding: 0 16px;
+    }
+    .island-tab {
+      background: var(--card);
+      border: 2px solid #d8e2dc;
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 700;
+    }
+    .island-tab.active {
+      border-color: var(--gold);
+      background: #fffdf7;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(47,62,70,0.12);
+    }
+    .island-tab span { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+    main { max-width: 960px; margin: 0 auto 50px; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+      border-right: 6px solid var(--sage);
+    }
+    .card.completed { border-right-color: var(--ok); background: #f6fffb; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .card-title { font-size: 1.15rem; font-weight: 800; margin: 0; }
+    .quran-box {
+      font-family: 'Amiri', serif;
+      font-size: 1.55rem;
+      line-height: 2.2;
+      background: #faf8f2;
+      border: 1px solid #e6dec8;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .ayah-span {
+      padding: 3px 6px;
+      border-radius: 8px;
+      transition: background 0.25s;
+      cursor: pointer;
+    }
+    .ayah-span.playing {
+      background: var(--gold-light);
+      color: #1d262b;
+      font-weight: 700;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    button.action {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+    .btn-listen { background: #e3f2fd; color: #0d47a1; }
+    .btn-echo { background: #fff3cd; color: #7c5800; }
+    .btn-mic { background: var(--primary); color: #fff; }
+    .btn-mic.recording { background: var(--warn); animation: pulse 1s infinite; }
+    .btn-star { background: var(--ok); color: #fff; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.65; } 100% { opacity: 1; } }
+    .feedback-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      display: none;
+    }
+    .word-ok { color: var(--ok); font-weight: 800; }
+    .word-miss { color: var(--warn); text-decoration: underline wavy; font-weight: 800; }
+    .parent-answer {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px dashed var(--gold);
+      display: none;
+      font-size: 0.95rem;
+    }
+    body.show-answers .parent-answer { display: block; }
+    .speed-pill {
+      background: #eee;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #ccc;
+    }
+    .notice {
+      background: #fff8e6;
+      border: 1px solid var(--gold-light);
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>🏝️ مغامرة الجزر الخمس</h1>
+    <small>مراجعة الاختبار الشفوي للتربية الإسلامية • KG 3</small>
+  </div>
+  <div class="controls">
+    <button class="speed-pill" id="speedBtn" onclick="toggleSpeed()">السرعة: 1.0x عادي</button>
+    <button class="toggle-btn" onclick="document.body.classList.toggle('show-answers')">👁️ إظهار / إخفاء الإجابات</button>
+    <div class="stars-badge">⭐ النجوم: <span id="starCount">0</span> / <span id="totalStars">0</span></div>
+  </div>
+</header>
+
+<nav class="islands-nav" id="navTabs"></nav>
+<main id="contentArea"></main>
+
+<script>
+// --- STATE & AUDIO ---
+let currentIsland = 0;
+let playbackRate = 1.0;
+let activeAudio = null;
+let echoMode = false;
+const completedIds = new Set();
+
+const SURAH_META = [
+  { id: 'q1', num: 1, title: 'سورة الفاتحة' },
+  { id: 'q2', num: 107, title: 'سورة الماعون' },
+  { id: 'q3', num: 109, title: 'سورة الكافرون' },
+  { id: 'q4', num: 103, title: 'سورة العصر' }
+];
+const surahCache = {};
+
+const ISLANDS = [
+  { name: 'جزيرة التلاوة', icon: '📖', type: 'quran' },
+  { name: 'جزيرة الحديث', icon: '💎', items: [
+    { id: 'h1', prompt: 'أكمل الحديث: «بُنِيَ الإسلامُ على خمس...»', answer: 'شهادة أن لا إله إلا الله وأن محمدا رسول الله وإقام الصلاة وإيتاء الزكاة وصوم رمضان وحج البيت' },
+    { id: 'h2', prompt: 'أكمل الحديث: «لا يؤمن أحدكم حتى...»', answer: 'يحب لأخيه ما يحب لنفسه' },
+    { id: 'h3', prompt: 'أكمل الحديث: «البخيل من ذُكِرت عنده...»', answer: 'ولم يصل علي' }
+  ]},
+  { name: 'جزيرة السيرة', icon: '🔍', items: [
+    { id: 's1', prompt: 'ما اسم النبي ﷺ الكامل؟', answer: 'محمد بن عبد الله بن عبد المطلب' },
+    { id: 's2', prompt: 'متى وُلِد النبي ﷺ؟', answer: 'ولد الرسول صلى الله عليه وسلم في عام الفيل' },
+    { id: 's3', prompt: 'ما اسم أمه؟', answer: 'آمنة بنت وهب' },
+    { id: 's4', prompt: 'ما اسم مرضعته؟', answer: 'حليمة السعدية' },
+    { id: 's5', prompt: 'ما اسم الملك الذي نزل على محمد ﷺ؟', answer: 'جبريل عليه السلام' },
+    { id: 's6', prompt: 'من هو خاتم الرسل؟', answer: 'محمد صلى الله عليه وسلم' }
+  ]},
+  { name: 'برج الإيمان', icon: '🏰', items: [
+    { id: 'i1', prompt: 'اذكر أركان الإيمان الستة بالترتيب:', answer: 'الإيمان بالله والملائكة والكتب السماوية والرسل واليوم الآخر والقدر خيره وشره' }
+  ]},
+  { name: 'تحدي الآداب', icon: '🤝', items: [
+    { id: 'm1', prompt: 'ما هي آداب الطعام؟', answer: 'غسل اليدين قبل الأكل وبعده والتسمية قبل الأكل بسم الله وقول الحمد لله بعد الانتهاء' },
+    { id: 'm2', prompt: 'ما هي آداب التعامل مع المسلم؟', answer: 'السلام عليه واستخدام أحسن الألفاظ والنصح له ومناداته بأحب الأسماء إليه' }
+  ]}
+];
+
+function countTotalStars() {
+  let total = SURAH_META.length;
+  ISLANDS.forEach(isl => { if (isl.items) total += isl.items.length; });
+  document.getElementById('totalStars').textContent = total;
+}
+
+function toggleSpeed() {
+  playbackRate = playbackRate === 1.0 ? 0.85 : 1.0;
+  document.getElementById('speedBtn').textContent = playbackRate === 1.0 ? 'السرعة: 1.0x عادي' : 'السرعة: 0.85x بطيء';
+  if (activeAudio) activeAudio.playbackRate = playbackRate;
+}
+
+// --- ARABIC TEXT NORMALIZATION & COMPARISON ---
+function normalizeArabic(text) {
+  return text
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '') // strip tashkeel & quranic marks
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ة/g, 'ه')
+    .replace(/ى/g, 'ي')
+    .replace(/[^\u0621-\u064A\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function evaluateSpeech(spoken, expected) {
+  const normExpected = normalizeArabic(expected).split(' ').filter(Boolean);
+  const normSpoken = new Set(normalizeArabic(spoken).split(' ').filter(Boolean));
+  const rawWords = expected.split(/\s+/).filter(Boolean);
+
+  let matched = 0;
+  const missedWords = [];
+  const htmlWords = rawWords.map((raw, idx) => {
+    const clean = normalizeArabic(raw);
+    if (!clean) return raw;
+    if (normSpoken.has(clean)) {
+      matched++;
+      return `<span class="word-ok">${raw}</span>`;
+    } else {
+      missedWords.push(raw);
+      return `<span class="word-miss">${raw}</span>`;
+    }
+  });
+
+  const score = normExpected.length ? Math.round((matched / normExpected.length) * 100) : 0;
+  return { score, html: htmlWords.join(' '), missedWords };
+}
+
+function speakArabic(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'ar-SA';
+  utter.rate = 0.92;
+  window.speechSynthesis.speak(utter);
+}
+
+// --- QURAN API FETCH & AUDIO ---
+async function loadSurah(num) {
+  if (surahCache[num]) return surahCache[num];
+  const res = await fetch(`https://api.alquran.cloud/v1/surah/${num}/editions/quran-simple-clean,ar.husarymuallim`);
+  const json = await res.json();
+  const textAyahs = json.data[0].ayahs;
+  const audioAyahs = json.data[1].ayahs;
+  surahCache[num] = textAyahs.map((a, i) => ({
+    numberInSurah: a.numberInSurah,
+    text: a.text,
+    audio: audioAyahs[i].audio
+  }));
+  return surahCache[num];
+}
+
+function stopAudio() {
+  if (activeAudio) { activeAudio.pause(); activeAudio = null; }
+  document.querySelectorAll('.ayah-span').forEach(el => el.classList.remove('playing'));
+}
+
+async function playSurahSequence(surahNum, cardId, isEcho) {
+  stopAudio();
+  echoMode = isEcho;
+  const ayahs = await loadSurah(surahNum);
+  let idx = 0;
+
+  function playNext() {
+    if (idx >= ayahs.length) {
+      stopAudio();
+      if (isEcho) speakArabic('أحسنت يا بطل! أنهيت الترديد مع الشيخ الحصري');
+      return;
+    }
+    document.querySelectorAll('.ayah-span').forEach(el => el.classList.remove('playing'));
+    const span = document.getElementById(`${cardId}-ayah-${idx}`);
+    if (span) span.classList.add('playing');
+
+    activeAudio = new Audio(ayahs[idx].audio);
+    activeAudio.playbackRate = playbackRate;
+    activeAudio.onended = () => {
+      idx++;
+      if (isEcho && idx < ayahs.length) {
+        // 3.5-second pause for the child to repeat the ayah aloud
+        setTimeout(playNext, 3500);
+      } else {
+        playNext();
+      }
+    };
+    activeAudio.play().catch(() => alert('اضغط على زر التشغيل مرة أخرى للسماح بالصوت.'));
+  }
+  playNext();
+}
+
+// --- VOICE RECOGNITION ---
+function startVoiceCheck(cardId, expectedText, btnEl) {
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const fbBox = document.getElementById(`fb-${cardId}`);
+  if (!SpeechRec) {
+    fbBox.style.display = 'block';
+    fbBox.innerHTML = '⚠️ التعرف الصوتي يعمل في متصفح <b>Google Chrome</b> أو <b>Microsoft Edge</b>. يمكنك استخدام زر «منح النجمة» يدوياً.';
+    return;
+  }
+
+  stopAudio();
+  const rec = new SpeechRec();
+  rec.lang = 'ar-SA';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+
+  btnEl.classList.add('recording');
+  btnEl.textContent = '🎙️ جاري الاستماع... تكلّم الآن';
+
+  rec.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    const result = evaluateSpeech(transcript, expectedText);
+    fbBox.style.display = 'block';
+
+    if (result.score >= 75) {
+      awardStar(cardId);
+      fbBox.innerHTML = `
+        <div>🌟 <b>رائع يا بطل! نسبة التطابق ${result.score}%</b></div>
+        <div style="margin-top:6px;">ما سمعته: «${transcript}»</div>
+        <div style="margin-top:6px;">${result.html}</div>
+      `;
+      speakArabic('أحسنت يا بطل! إجابة رائعة، حصلت على نجمة');
+    } else {
+      const sampleMiss = result.missedWords.slice(0, 3).join(' ، ');
+      fbBox.innerHTML = `
+        <div>💪 <b>قريب جداً (${result.score}%)! حاول مرة أخرى:</b></div>
+        <div style="margin-top:6px;">ما سمعته: «${transcript}»</div>
+        <div style="margin-top:6px;">${result.html}</div>
+      `;
+      speakArabic(`قريب جداً يا بطل! انتبه لكلمة ${sampleMiss}، هيا نعيدها معاً`);
+    }
+  };
+
+  rec.onerror = () => {
+    fbBox.style.display = 'block';
+    fbBox.innerHTML = '⚠️ لم أتمكن من سماع الصوت بوضوح. تأكد من السماح للميكروفون وحاول مجدداً.';
+  };
+
+  rec.onend = () => {
+    btnEl.classList.remove('recording');
+    btnEl.textContent = '🎤 اقرأ بصوتك للتصحيح';
+  };
+
+  rec.start();
+}
+
+function awardStar(cardId) {
+  completedIds.add(cardId);
+  document.getElementById('starCount').textContent = completedIds.size;
+  const card = document.getElementById(`card-${cardId}`);
+  if (card) card.classList.add('completed');
+}
+
+// --- RENDERING ---
+function renderNav() {
+  const nav = document.getElementById('navTabs');
+  nav.innerHTML = ISLANDS.map((isl, i) => `
+    <div class="island-tab ${i === currentIsland ? 'active' : ''}" onclick="switchIsland(${i})">
+      <span>${isl.icon}</span>
+      ${isl.name}
+    </div>
+  `).join('');
+}
+
+async function switchIsland(idx) {
+  stopAudio();
+  currentIsland = idx;
+  renderNav();
+  const area = document.getElementById('contentArea');
+  const isl = ISLANDS[idx];
+
+  if (isl.type === 'quran') {
+    area.innerHTML = `<div class="notice">🎧 <b>وضع الترديد (المصحف المعلم للشيخ الحصري):</b> يقرأ الشيخ آية واحدة ويتوقف 3.5 ثوانٍ ليرددها البطل خلفه، ثم يضغط الميكروفون ليقرأ السورة كاملة!</div><div id="quranCards">جاري تحميل السور والملفات الصوتية...</div>`;
+    const container = document.getElementById('quranCards');
+    let html = '';
+    for (const s of SURAH_META) {
+      const ayahs = await loadSurah(s.num);
+      const fullText = ayahs.map(a => a.text).join(' ');
+      const ayahsHtml = ayahs.map((a, i) => `<span class="ayah-span" id="${s.id}-ayah-${i}">${a.text} ﴿${a.numberInSurah}﴾ </span>`).join('');
+      html += `
+        <div class="card ${completedIds.has(s.id) ? 'completed' : ''}" id="card-${s.id}">
+          <div class="card-header">
+            <h3 class="card-title">📖 ${s.title}</h3>
+            <button class="action btn-star" onclick="awardStar('${s.id}')">⭐ منح النجمة</button>
+          </div>
+          <div class="quran-box">${ayahsHtml}</div>
+          <div class="btn-row">
+            <button class="action btn-listen" onclick="playSurahSequence(${s.num}, '${s.id}', false)">🔊 استمع للسورة كاملة</button>
+            <button class="action btn-echo" onclick="playSurahSequence(${s.num}, '${s.id}', true)">🔁 وضع الترديد (آية بآية)</button>
+            <button class="action btn-mic" onclick='startVoiceCheck("${s.id}", ${JSON.stringify(fullText)}, this)'>🎤 اقرأ بصوتك للتصحيح</button>
+          </div>
+          <div class="feedback-box" id="fb-${s.id}"></div>
+        </div>
+      `;
+    }
+    container.innerHTML = html;
+  } else {
+    area.innerHTML = isl.items.map(item => `
+      <div class="card ${completedIds.has(item.id) ? 'completed' : ''}" id="card-${item.id}">
+        <div class="card-header">
+          <h3 class="card-title">${item.prompt}</h3>
+          <button class="action btn-star" onclick="awardStar('${item.id}')">⭐ منح النجمة</button>
+        </div>
+        <div class="parent-answer"><b>الإجابة النموذجية:</b> ${item.answer}</div>
+        <div class="btn-row">
+          <button class="action btn-listen" onclick='speakArabic(${JSON.stringify(item.answer)})'>🔊 استمع للإجابة</button>
+          <button class="action btn-mic" onclick='startVoiceCheck("${item.id}", ${JSON.stringify(item.answer)}, this)'>🎤 أجب بصوتك للتصحيح</button>
+        </div>
+        <div class="feedback-box" id="fb-${item.id}"></div>
+      </div>
+    `).join('');
+  }
+}
+
+countTotalStars();
+switchIsland(0);
+</script>
+</body>
+</html>
